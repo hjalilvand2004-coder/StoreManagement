@@ -53,6 +53,7 @@ WHEELS = [
     "click==8.5.0",
     "greenlet==3.5.6",
     "pyyaml==6.0.3",
+    "python-multipart==0.0.9",
 ]
 
 # مسیرها (نسبی به محل این اسکریپت)

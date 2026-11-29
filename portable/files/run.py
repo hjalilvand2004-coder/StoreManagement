@@ -14,7 +14,7 @@ sys.path.insert(0, BACKEND)
 os.chdir(BACKEND)
 
 PORT = 8000
-HOST = "127.0.0.1"
+HOST = "0.0.0.0"  # دسترسی از شبکه محلی؛ روی خود سرور از localhost استفاده کنید
 
 
 def open_browser():
@@ -71,7 +71,8 @@ def main():
     print()
     print("-" * 60)
     print(f"  نشانی فروشگاه:        http://localhost:{PORT}/")
-    print(f"  پنل مدیریت:           http://localhost:{PORT}/admin")
+    print(f"  پنل مدیریت فروشگاه:   http://localhost:{PORT}/admin")
+    print(f"  پنل امور مالی/حسابداری:http://localhost:{PORT}/admin/finance")
     print(f"  پنل کارشناس فروش:     http://localhost:{PORT}/agent")
     print(f"  پنل پیک:              http://localhost:{PORT}/delivery")
     print(f"  مستندات API:          http://localhost:{PORT}/docs")

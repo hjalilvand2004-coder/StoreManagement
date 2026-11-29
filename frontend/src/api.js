@@ -281,3 +281,99 @@ export const settings = {
   createPage: (d) => httpPost('/settings/pages', d),
   checkAccess: (pageKey) => httpGet('/settings/check-access', { page_key: pageKey }),
 }
+
+// ============================================================
+// === ماژول امور مالی و حسابداری دوطرفه (پورت مالیار) ===
+// namespace: /api/finance/*  |  توکن جدا: fin_token
+// ============================================================
+
+const finApi = axios.create({ baseURL: '/api/finance', headers: { 'Content-Type': 'application/json' } })
+finApi.interceptors.request.use((config) => {
+  const t = localStorage.getItem('fin_token')
+  if (t) config.headers.Authorization = `Bearer ${t}`
+  return config
+})
+finApi.interceptors.response.use(
+  (r) => r,
+  (error) => {
+    let msg = error.response?.data?.detail || error.message || 'خطای ناشناخته'
+    if (typeof msg === 'object') msg = JSON.stringify(msg)
+    return Promise.reject(new Error(msg))
+  }
+)
+const fget = async (u, p = {}) => (await finApi.get(u, { params: p })).data
+const fpost = async (u, d = {}) => (await finApi.post(u, d)).data
+const fput = async (u, d = {}) => (await finApi.put(u, d)).data
+const fdel = async (u) => (await finApi.delete(u)).data
+
+export const finance = {
+  // احراز هویت
+  login: async (d) => { const r = await fpost('/auth/login', d); if (r.token) localStorage.setItem('fin_token', r.token); return r },
+  logout: () => localStorage.removeItem('fin_token'),
+  getToken: () => localStorage.getItem('fin_token'),
+  me: () => fget('/auth/me'),
+  // داشبورد و متا
+  dashboard: () => fget('/dashboard'),
+  // کدینگ حساب‌ها
+  accounts: () => fget('/accounts'),
+  account: (code) => fget(`/accounts/${code}`),
+  createAccount: (d) => fpost('/accounts', d),
+  updateAccount: (code, d) => fput(`/accounts/${code}`, d),
+  deleteAccount: (code) => fdel(`/accounts/${code}`),
+  // بانک‌ها و صندوق‌ها
+  banks: () => fget('/banks'),
+  createBank: (d) => fpost('/banks', d),
+  updateBank: (id, d) => fput(`/banks/${id}`, d),
+  // پروژه‌ها
+  projects: () => fget('/projects'),
+  createProject: (d) => fpost('/projects', d),
+  // اعضا/شرکا
+  members: () => fget('/members'),
+  member: (id) => fget(`/members/${id}`),
+  createMember: (d) => fpost('/members', d),
+  updateMember: (id, d) => fput(`/members/${id}`, d),
+  // اسناد حسابداری
+  vouchers: (p) => fget('/vouchers', p),
+  voucher: (id) => fget(`/vouchers/${id}`),
+  createVoucher: (d) => fpost('/vouchers', d),
+  confirmVoucher: (id) => fpost(`/vouchers/${id}/confirm`),
+  reverseVoucher: (id, d) => fpost(`/vouchers/${id}/reverse`, d),
+  // هزینه‌ها
+  expenses: (p) => fget('/expenses', p),
+  expense: (id) => fget(`/expenses/${id}`),
+  createExpense: (d) => fpost('/expenses', d),
+  submitExpense: (id) => fpost(`/expenses/${id}/submit`),
+  approveExpense: (id) => fpost(`/expenses/${id}/approve`),
+  settleExpense: (id, d) => fpost(`/expenses/${id}/settle`, d),
+  deleteExpense: (id) => fdel(`/expenses/${id}`),
+  // تأمین مالی
+  fundings: (p) => fget('/funding', p),
+  funding: (id) => fget(`/funding/${id}`),
+  createFunding: (d) => fpost('/funding', d),
+  previewFunding: (d) => fpost('/funding/preview', d),
+  approveFunding: (id) => fpost(`/funding/${id}/approve`),
+  submitFunding: (id) => fpost(`/funding/${id}/submit`),
+  // پرداخت‌ها
+  payments: (p) => fget('/payments', p),
+  createPayment: (d) => fpost('/payments', d),
+  approvePayment: (id) => fpost(`/payments/${id}/approve`),
+  // خدمات اعضا
+  services: (p) => fget('/services', p),
+  createService: (d) => fpost('/services', d),
+  approveService: (id) => fpost(`/services/${id}/approve`),
+  submitService: (id) => fpost(`/services/${id}/submit`),
+  // کیف پول
+  walletTx: (p) => fget('/wallet', p),
+  approveWallet: (id) => fpost(`/wallet/charges/${id}/approve`),
+  // گزارش‌ها
+  journal: (p) => fget('/reports/journal', p),
+  generalLedger: (p) => fget('/reports/general', p),
+  moinLedger: (code, p) => fget(`/reports/moin/${code}`, p),
+  trialBalance: (p) => fget('/reports/trial-balance', p),
+  pnl: (p) => fget('/reports/pnl', p),
+  balanceSheet: (p) => fget('/reports/balance-sheet', p),
+  cashBalance: () => fget('/reports/cash-balance'),
+  memberStatement: (id, p) => fget(`/members/${id}/statement`, p),
+  // ردپای حسابرسی
+  audit: (p) => fget('/audit', p),
+}

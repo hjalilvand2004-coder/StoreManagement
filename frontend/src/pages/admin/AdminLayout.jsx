@@ -10,6 +10,12 @@ import AccountingPanel from './AccountingPanel'
 import AccTablePage from './AccTablePage'
 import InventoryPanel from './InventoryPanel'
 import SiteSettingsPage from './SiteSettingsPage'
+import FinanceLayout from '../finance/FinanceLayout'
+import FinanceLogin from '../finance/FinanceLogin'
+import FinanceDashboard from '../finance/FinanceDashboard'
+import FinanceVouchers from '../finance/FinanceVouchers'
+import { FinanceJournal, FinanceTrial, FinancePnl, FinanceBalance } from '../finance/FinanceReports'
+import { FinanceMembers, FinanceAccounts, FinanceBanks, FinanceExpenses, FinanceFunding, FinancePayments, FinanceWallet, FinanceServices, FinanceSettings } from '../finance/FinancePages'
 ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, Title, Tooltip, Legend, ArcElement)
 
 function AccRoutes() {
@@ -17,6 +23,31 @@ function AccRoutes() {
     <Routes>
       <Route index element={<AccountingPanel />} />
       <Route path=":tableName" element={<AccTablePage />} />
+    </Routes>
+  )
+}
+
+function FinanceRoutes() {
+  return (
+    <Routes>
+      <Route path="login" element={<FinanceLogin />} />
+      <Route element={<FinanceLayout />}>
+        <Route index element={<FinanceDashboard />} />
+        <Route path="vouchers" element={<FinanceVouchers />} />
+        <Route path="journal" element={<FinanceJournal />} />
+        <Route path="trial" element={<FinanceTrial />} />
+        <Route path="pnl" element={<FinancePnl />} />
+        <Route path="balance" element={<FinanceBalance />} />
+        <Route path="accounts" element={<FinanceAccounts />} />
+        <Route path="members" element={<FinanceMembers />} />
+        <Route path="expenses" element={<FinanceExpenses />} />
+        <Route path="funding" element={<FinanceFunding />} />
+        <Route path="payments" element={<FinancePayments />} />
+        <Route path="wallet" element={<FinanceWallet />} />
+        <Route path="services" element={<FinanceServices />} />
+        <Route path="banks" element={<FinanceBanks />} />
+        <Route path="settings" element={<FinanceSettings />} />
+      </Route>
     </Routes>
   )
 }
@@ -29,6 +60,7 @@ const menuItems = [
   { to: '/admin/customers', label: 'مشتریان', icon: '👥' },
   { to: '/admin/reports', label: 'گزارش‌ها', icon: '📈' },
   { to: '/admin/acc', label: 'حسابداری', icon: '💼' },
+  { to: '/admin/finance', label: 'امور مالی', icon: '💰' },
   { to: '/admin/inventory', label: 'انبارداری', icon: '🏭' },
   { to: '/admin/settings', label: 'تنظیمات', icon: '⚙️' },
 ]
@@ -84,6 +116,7 @@ export default function AdminLayout() {
             <Route path="customers" element={<AdminCustomers />} />
             <Route path="reports" element={<AdminReports />} />
             <Route path="acc/*" element={<AccRoutes />} />
+            <Route path="finance/*" element={<FinanceRoutes />} />
             <Route path="inventory" element={<InventoryPanel />} />
             <Route path="settings" element={<SiteSettingsPage />} />
           </Routes>

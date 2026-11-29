@@ -87,6 +87,8 @@ html, body { margin: 0; padding: 0; background: #f3f4f6; color: #1f2937; min-hei
 .badge-gray { background: #f3f4f6; color: #4b5563; }
 .badge-purple { background: #f3e8ff; color: #9333ea; }
 .badge-teal { background: #ccfbf1; color: #0d9488; }
+.badge-amber { background: #fef3c7; color: #d97706; }
+.badge-indigo { background: #e0e7ff; color: #4f46e5; }
 .badge-theme { background: var(--theme-badge-bg); color: var(--theme-primary-dark); }
 
 /* === Status === */
