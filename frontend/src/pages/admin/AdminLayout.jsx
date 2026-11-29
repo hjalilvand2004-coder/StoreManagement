@@ -14,7 +14,13 @@ import FinanceLayout from '../finance/FinanceLayout'
 import FinanceLogin from '../finance/FinanceLogin'
 import FinanceDashboard from '../finance/FinanceDashboard'
 import FinanceVouchers from '../finance/FinanceVouchers'
+import FinanceAssistant from '../finance/FinanceAssistant'
+import FinanceAnalytics from '../finance/FinanceAnalytics'
+import FinanceExpenseDrill from '../finance/FinanceExpenseDrill'
 import { FinanceJournal, FinanceTrial, FinancePnl, FinanceBalance } from '../finance/FinanceReports'
+import { FinanceGeneralLedger, FinanceMoinPage, FinanceTafsilLedger } from '../finance/FinanceLedgers'
+import { FinanceMemberSettlement } from '../finance/FinanceSettlement'
+import { FinanceAudit, FinanceProfiles } from '../finance/FinanceAuditProfiles'
 import { FinanceMembers, FinanceAccounts, FinanceBanks, FinanceExpenses, FinanceFunding, FinancePayments, FinanceWallet, FinanceServices, FinanceSettings } from '../finance/FinancePages'
 ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, Title, Tooltip, Legend, ArcElement)
 
@@ -33,19 +39,28 @@ function FinanceRoutes() {
       <Route path="login" element={<FinanceLogin />} />
       <Route element={<FinanceLayout />}>
         <Route index element={<FinanceDashboard />} />
+        <Route path="assistant" element={<FinanceAssistant />} />
+        <Route path="analytics" element={<FinanceAnalytics />} />
         <Route path="vouchers" element={<FinanceVouchers />} />
         <Route path="journal" element={<FinanceJournal />} />
+        <Route path="ledgers" element={<FinanceGeneralLedger />} />
+        <Route path="ledgers/moin/:code" element={<FinanceMoinPage />} />
+        <Route path="ledgers/tafsil" element={<FinanceTafsilLedger />} />
         <Route path="trial" element={<FinanceTrial />} />
         <Route path="pnl" element={<FinancePnl />} />
         <Route path="balance" element={<FinanceBalance />} />
+        <Route path="expense-drill" element={<FinanceExpenseDrill />} />
         <Route path="accounts" element={<FinanceAccounts />} />
         <Route path="members" element={<FinanceMembers />} />
+        <Route path="settlement" element={<FinanceMemberSettlement />} />
         <Route path="expenses" element={<FinanceExpenses />} />
         <Route path="funding" element={<FinanceFunding />} />
         <Route path="payments" element={<FinancePayments />} />
         <Route path="wallet" element={<FinanceWallet />} />
         <Route path="services" element={<FinanceServices />} />
         <Route path="banks" element={<FinanceBanks />} />
+        <Route path="profiles" element={<FinanceProfiles />} />
+        <Route path="audit" element={<FinanceAudit />} />
         <Route path="settings" element={<FinanceSettings />} />
       </Route>
     </Routes>

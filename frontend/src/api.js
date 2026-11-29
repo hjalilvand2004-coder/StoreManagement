@@ -369,11 +369,19 @@ export const finance = {
   journal: (p) => fget('/reports/journal', p),
   generalLedger: (p) => fget('/reports/general', p),
   moinLedger: (code, p) => fget(`/reports/moin/${code}`, p),
+  tafsilLedger: (tid, p) => fget(`/reports/tafsil/${tid}`, p),
   trialBalance: (p) => fget('/reports/trial-balance', p),
   pnl: (p) => fget('/reports/pnl', p),
   balanceSheet: (p) => fget('/reports/balance-sheet', p),
   cashBalance: () => fget('/reports/cash-balance'),
   memberStatement: (id, p) => fget(`/members/${id}/statement`, p),
-  // ردپای حسابرسی
+  memberSettlement: () => fget('/reports/member-settlement'),
+  expenseDrill: (p) => fget('/reports/expense-drill', p),
+  // تحلیل‌های هوشمند و دستیار
+  analytics: () => fget('/analytics'),
+  assistantOverview: () => fget('/assistant'),
+  assistantAsk: (question) => fpost('/assistant/ask', { question }),
+  // پروفایل‌ها و ردپای حسابرسی
+  profiles: () => fget('/profiles'),
   audit: (p) => fget('/audit', p),
 }

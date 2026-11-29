@@ -4,19 +4,27 @@ import { finance } from '../../api'
 
 const NAV = [
   { to: '/admin/finance', label: 'داشبورد', icon: '📊', end: true },
+  { to: '/admin/finance/assistant', label: 'دستیار هوشمند', icon: '🤖' },
+  { to: '/admin/finance/analytics', label: 'تحلیل‌های هوشمند', icon: '🧠' },
+  { to: '/admin/finance/expense-drill', label: 'دریل‌داون هزینه', icon: '🔍' },
   { to: '/admin/finance/vouchers', label: 'اسناد حسابداری', icon: '📒' },
   { to: '/admin/finance/journal', label: 'دفتر روزنامه', icon: '📔' },
+  { to: '/admin/finance/ledgers', label: 'دفتر کل', icon: '📚' },
+  { to: '/admin/finance/ledgers/tafsil', label: 'دفتر تفصیلی', icon: '📇' },
   { to: '/admin/finance/trial', label: 'تراز آزمایشی', icon: '⚖️' },
   { to: '/admin/finance/pnl', label: 'سود و زیان', icon: '📈' },
   { to: '/admin/finance/balance', label: 'ترازنامه', icon: '🏦' },
   { to: '/admin/finance/accounts', label: 'کدینگ حساب‌ها', icon: '🔢' },
   { to: '/admin/finance/members', label: 'اعضا/شرکا', icon: '👥' },
+  { to: '/admin/finance/settlement', label: 'تسویه اعضا', icon: '📋' },
   { to: '/admin/finance/expenses', label: 'هزینه‌ها', icon: '💸' },
   { to: '/admin/finance/funding', label: 'تأمین مالی', icon: '💰' },
   { to: '/admin/finance/payments', label: 'پرداخت‌ها', icon: '🔄' },
   { to: '/admin/finance/wallet', label: 'کیف پول', icon: '👛' },
   { to: '/admin/finance/services', label: 'خدمات اعضا', icon: '🛠️' },
   { to: '/admin/finance/banks', label: 'بانک‌ها/صندوق', icon: '🏛️' },
+  { to: '/admin/finance/profiles', label: 'پروفایل‌ها', icon: '👥' },
+  { to: '/admin/finance/audit', label: 'ردپای حسابرسی', icon: '🔍' },
   { to: '/admin/finance/settings', label: 'تنظیمات مالی', icon: '⚙️' },
 ]
 
