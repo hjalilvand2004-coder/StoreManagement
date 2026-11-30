@@ -302,7 +302,8 @@ finApi.interceptors.response.use(
   }
 )
 const fget = async (u, p = {}) => (await finApi.get(u, { params: p })).data
-const fpost = async (u, d = {}) => (await finApi.post(u, d)).data
+const fpost = async (u, d = {}, multipart = false) =>
+  (await finApi.post(u, d, multipart ? { headers: { 'Content-Type': 'multipart/form-data' } } : {})).data
 const fput = async (u, d = {}) => (await finApi.put(u, d)).data
 const fdel = async (u) => (await finApi.delete(u)).data
 
@@ -389,4 +390,13 @@ export const finance = {
   backup: () => fget('/settings/backup'),
   memberTimeline: (id) => fget(`/members/${id}/timeline`),
   dupcheck: (invoice_no, party_name, total_amount) => fget('/expenses/dupcheck', { invoice_no, party_name, total_amount }),
+  // تاریخچه سهام، پیوست هزینه، صورت‌حساب عضو و PIN دومرحله‌ای
+  listShares: (mid) => fget(`/members/${mid}/shares`),
+  createShare: (mid, d) => fpost(`/members/${mid}/shares`, d),
+  deleteShare: (mid, sid) => fdel(`/members/${mid}/shares/${sid}`),
+  memberStatement: (mid) => fget(`/members/${mid}/statement`),
+  addAttachment: (eid, formData) => fpost(`/expenses/${eid}/attachments`, formData, true),
+  listAttachments: (eid) => fget(`/expenses/${eid}`),
+  deleteAttachment: (eid, attId) => fdel(`/expenses/${eid}/attachments/${attId}`),
+  setPin: (pin) => fpost('/auth/pin', { pin }),
 }

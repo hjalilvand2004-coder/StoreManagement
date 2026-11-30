@@ -1,12 +1,15 @@
 import { useState, useEffect } from 'react'
+import { useOutletContext } from 'react-router-dom'
 import { finance } from '../../api'
 import { rial, formatJalali, toFa, badge, label, todayIso } from './financeUtils'
+import { ShareHistory, MemberStatementView, ExpenseAttachments, PinManager } from './FinanceExtras'
 
 // ============ اعضا/شرکا ============
 export function FinanceMembers() {
   const [list, setList] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
+  const [selected, setSelected] = useState(null)  // عضو انتخاب‌شده برای کارت حساب
   const [form, setForm] = useState({ code: '', full_name: '', kind: 'person', national_id: '', phone: '', email: '', bank_account: '', note: '' })
   const load = () => { setLoading(true); finance.members().then(setList).finally(() => setLoading(false)) }
   useEffect(() => { load() }, [])
@@ -31,7 +34,7 @@ export function FinanceMembers() {
         <div className="card !p-0 overflow-hidden"><div className="overflow-x-auto">
           <table className="w-full text-sm"><thead className="bg-slate-50"><tr>
             <th className="px-3 py-2 text-right">کد</th><th className="px-3 py-2 text-right">نام</th><th className="px-3 py-2 text-right">نوع</th>
-            <th className="px-3 py-2 text-right">تلفن</th><th className="px-3 py-2 text-right">حساب بانکی</th><th className="px-3 py-2 text-right">وضعیت</th>
+            <th className="px-3 py-2 text-right">تلفن</th><th className="px-3 py-2 text-right">حساب بانکی</th><th className="px-3 py-2 text-right">سهم فعلی</th><th className="px-3 py-2 text-right">وضعیت</th><th></th>
           </tr></thead><tbody>
             {list.map((m) => (
               <tr key={m.id} className="border-t border-slate-100 hover:bg-slate-50">
@@ -40,14 +43,52 @@ export function FinanceMembers() {
                 <td className="px-3 py-2"><span className="badge badge-blue">{label(m.kind)}</span></td>
                 <td className="px-3 py-2 persian-num text-xs">{m.phone || '—'}</td>
                 <td className="px-3 py-2 text-xs text-slate-500">{m.bank_account || '—'}</td>
+                <td className="px-3 py-2 persian-num font-bold text-indigo-600 text-xs">{m.share_now_bp ? (m.share_now_bp / 100).toFixed(2) + '٪' : '—'}</td>
                 <td className="px-3 py-2">{m.is_active ? <span className="badge badge-green">فعال</span> : <span className="badge badge-gray">غیرفعال</span>}</td>
+                <td className="px-3 py-2"><button onClick={() => setSelected(m)} className="text-xs text-indigo-600 hover:underline whitespace-nowrap">کارت حساب ←</button></td>
               </tr>
             ))}
           </tbody></table>
         </div></div>
       )}
+      {selected && <MemberCardModal member={selected} onClose={() => setSelected(null)} />}
     </div>
   )
+}
+
+// کارت حساب کامل عضو: پروفایل + سهام + صورت‌حساب + خط زمانی
+function MemberCardModal({ member, onClose }) {
+  return (
+    <div className="fixed inset-0 z-50 bg-black/50 flex items-start md:items-center justify-center p-2 md:p-4 overflow-y-auto" onClick={onClose}>
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl my-4" onClick={(e) => e.stopPropagation()}>
+        <div className="bg-gradient-to-l from-indigo-600 to-purple-600 text-white px-5 py-4 rounded-t-2xl flex items-center justify-between sticky top-0">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center text-xl">👤</div>
+            <div>
+              <div className="font-bold">{member.full_name}</div>
+              <div className="text-xs text-indigo-100 persian-num">کد: {member.code} · {label(member.kind)} · {member.is_active ? 'فعال' : 'غیرفعال'}</div>
+            </div>
+          </div>
+          <button onClick={onClose} className="text-white/80 hover:text-white text-2xl leading-none">✕</button>
+        </div>
+        <div className="p-4 space-y-4">
+          {/* اطلاعات تماس */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+            {member.national_id && <InfoBox l="کد ملی" v={member.national_id} />}
+            {member.phone && <InfoBox l="تلفن" v={member.phone} />}
+            {member.email && <InfoBox l="ایمیل" v={member.email} />}
+            {member.bank_account && <InfoBox l="حساب بانکی" v={member.bank_account} />}
+          </div>
+          <ShareHistory memberId={member.id} canEdit />
+          <MemberStatementView memberId={member.id} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function InfoBox({ l, v }) {
+  return <div className="bg-slate-50 p-2 rounded-lg"><div className="text-[10px] text-slate-400">{l}</div><div className="text-xs font-medium text-slate-700 persian-num">{v}</div></div>
 }
 
 // ============ کدینگ حساب‌ها ============
@@ -221,24 +262,45 @@ export function FinanceExpenses() {
         </form>
       )}
       {loading ? <div className="p-8 text-center text-slate-400">…</div> : (
-        <div className="card !p-0 overflow-hidden"><div className="overflow-x-auto">
-          <table className="w-full text-sm"><thead className="bg-slate-50"><tr>
-            <th className="px-3 py-2 text-right">شماره</th><th className="px-3 py-2 text-right">تاریخ</th><th className="px-3 py-2 text-right">عنوان</th>
-            <th className="px-3 py-2 text-right">طرف حساب</th><th className="px-3 py-2 text-right">مبلغ</th><th className="px-3 py-2 text-right">وضعیت</th><th className="px-3 py-2 text-right">عملیات</th>
-          </tr></thead><tbody>
-            {list.map((e) => (
-              <tr key={e.id} className="border-t border-slate-100 hover:bg-slate-50">
-                <td className="px-3 py-2 font-bold text-xs persian-num">{e.no}</td>
-                <td className="px-3 py-2 persian-num text-xs">{formatJalali(e.exp_date)}</td>
-                <td className="px-3 py-2 text-xs">{e.title}</td>
-                <td className="px-3 py-2 text-xs text-slate-500">{e.party_name || '—'}</td>
-                <td className="px-3 py-2 persian-num font-bold text-xs">{rial(e.total_amount)}</td>
-                <td className="px-3 py-2"><span className={`badge ${badge(e.appr_status)}`}>{label(e.appr_status)}</span></td>
-                <td className="px-3 py-2">{e.appr_status === 'pending' && <button onClick={() => approve(e.id)} className="text-xs text-emerald-600 hover:underline">تأیید</button>}</td>
-              </tr>
-            ))}
-          </tbody></table>
-        </div></div>
+        <div className="space-y-2">
+          {list.map((e) => (
+            <ExpenseRow key={e.id} e={e} onApprove={approve} />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ردیف هزینه با امکان باز شدن برای پیوست‌ها
+function ExpenseRow({ e, onApprove }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="card !p-0 overflow-hidden">
+      <div className="flex items-center gap-3 p-3 hover:bg-slate-50 cursor-pointer" onClick={() => setOpen(!open)}>
+        <span className="text-slate-400 text-xs">{open ? '▼' : '◀'}</span>
+        <span className="font-bold text-xs persian-num w-20 flex-shrink-0">{e.no}</span>
+        <span className="persian-num text-xs text-slate-500 w-24 flex-shrink-0">{formatJalali(e.exp_date)}</span>
+        <span className="text-xs flex-1 min-w-0 truncate">{e.title}</span>
+        <span className="text-xs text-slate-500 hidden md:block w-32 truncate">{e.party_name || '—'}</span>
+        <span className="persian-num font-bold text-xs w-24 text-left flex-shrink-0">{rial(e.total_amount)}</span>
+        <span className={`badge ${badge(e.appr_status)} flex-shrink-0`}>{label(e.appr_status)}</span>
+        {e.appr_status === 'pending' && (
+          <button onClick={(ev) => { ev.stopPropagation(); onApprove(e.id) }} className="text-xs text-emerald-600 hover:underline flex-shrink-0">تأیید</button>
+        )}
+        {e.attachments_count > 0 && <span className="text-xs text-indigo-500 flex-shrink-0">📎 {toFa(e.attachments_count)}</span>}
+      </div>
+      {open && (
+        <div className="p-3 bg-slate-50 border-t border-slate-100">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs mb-3">
+            <div className="bg-white p-2 rounded"><div className="text-[10px] text-slate-400">مبلغ پایه</div><div className="persian-num font-bold">{rial(e.base_amount)}</div></div>
+            <div className="bg-white p-2 rounded"><div className="text-[10px] text-slate-400">مالیات</div><div className="persian-num font-bold">{rial(e.tax_amount)}</div></div>
+            <div className="bg-white p-2 rounded"><div className="text-[10px] text-slate-400">طرف حساب</div><div>{e.party_name || '—'}</div></div>
+            <div className="bg-white p-2 rounded"><div className="text-[10px] text-slate-400">شماره فاکتور</div><div className="persian-num">{e.invoice_no || '—'}</div></div>
+          </div>
+          {e.description && <div className="text-xs text-slate-600 bg-white p-2 rounded mb-3">{e.description}</div>}
+          <ExpenseAttachments expenseId={e.id} canEdit={e.appr_status !== 'rejected'} />
+        </div>
       )}
     </div>
   )
@@ -438,6 +500,7 @@ export function FinanceServices() {
 
 // ============ تنظیمات مالی ============
 export function FinanceSettings() {
+  const { user } = useOutletContext()
   const [s, setS] = useState(null)
   const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState('')
@@ -536,6 +599,9 @@ export function FinanceSettings() {
         {backupMsg && <div className={`text-sm p-2 rounded-lg ${backupMsg.startsWith('✓') ? 'bg-emerald-50 text-emerald-700' : backupMsg.startsWith('در') ? 'bg-blue-50 text-blue-700' : 'bg-rose-50 text-rose-700'}`}>{backupMsg}</div>}
         <button onClick={doBackup} className="btn btn-secondary !text-sm">⬇ دانلود فایل پشتیبان (JSON)</button>
       </div>
+
+      {/* امنیت: PIN دومرحله‌ای */}
+      {user && <PinManager user={user} />}
     </div>
   )
 }
