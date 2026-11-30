@@ -86,7 +86,7 @@ export function FinanceMoinLedger({ code, onBack, standalone }) {
     <div className="space-y-4">
       <div className="flex items-center gap-3">
         {standalone ? (
-          <Link to="/admin/finance/ledgers" className="btn btn-secondary !text-sm">→ بازگشت به دفتر کل</Link>
+          <Link to="/finance/ledgers" className="btn btn-secondary !text-sm">→ بازگشت به دفتر کل</Link>
         ) : (
           <button onClick={onBack} className="btn btn-secondary !text-sm">→ بازگشت به دفتر کل</button>
         )}

@@ -59,7 +59,7 @@ export default function FinanceDashboard() {
             <div className="card">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-bold text-slate-800 text-sm">موجودی نقد و بانک به تفکیک</h3>
-                <Link to="/admin/finance/banks" className="text-xs text-indigo-600 hover:underline">مدیریت حساب‌ها ←</Link>
+                <Link to="/finance/banks" className="text-xs text-indigo-600 hover:underline">مدیریت حساب‌ها ←</Link>
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                 {data.cash_detail.map((c, i) => (
@@ -92,7 +92,7 @@ export default function FinanceDashboard() {
               <div className="card">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="font-bold text-slate-800 text-sm">سهم هزینه‌ها</h3>
-                  <Link to="/admin/finance/expense-drill" className="text-xs text-indigo-600 hover:underline">دریل‌داون ←</Link>
+                  <Link to="/finance/expense-drill" className="text-xs text-indigo-600 hover:underline">دریل‌داون ←</Link>
                 </div>
                 <div style={{ height: '220px' }}>
                   <Doughnut data={{
@@ -109,7 +109,7 @@ export default function FinanceDashboard() {
             <div className="card">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-bold text-slate-800 text-sm">پیشرفت وصول تأمین مالی</h3>
-                <Link to="/admin/finance/funding" className="text-xs text-indigo-600 hover:underline">همه مصوبات ←</Link>
+                <Link to="/finance/funding" className="text-xs text-indigo-600 hover:underline">همه مصوبات ←</Link>
               </div>
               <div className="space-y-3">
                 {data.fundings.slice(0, 5).map((f) => (
@@ -136,16 +136,16 @@ export default function FinanceDashboard() {
 
           {/* بدهی به فروشندگان + خدمات */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <MiniStat icon="🏷️" label="بدهی به فروشندگان" value={rial(data.unpaid_expenses)} color="rose" link="/admin/finance/expenses" />
-            <MiniStat icon="🛠️" label="خدمات در انتظار" value={`${data.services?.pending_count || 0} مورد`} sub={rial(data.services?.pending_amount || 0)} color="amber" link="/admin/finance/services" />
-            <MiniStat icon="✅" label="خدمات جبران‌شده" value={rial(data.services?.compensated_amount || 0)} color="emerald" link="/admin/finance/services" />
+            <MiniStat icon="🏷️" label="بدهی به فروشندگان" value={rial(data.unpaid_expenses)} color="rose" link="/finance/expenses" />
+            <MiniStat icon="🛠️" label="خدمات در انتظار" value={`${data.services?.pending_count || 0} مورد`} sub={rial(data.services?.pending_amount || 0)} color="amber" link="/finance/services" />
+            <MiniStat icon="✅" label="خدمات جبران‌شده" value={rial(data.services?.compensated_amount || 0)} color="emerald" link="/finance/services" />
           </div>
         </div>
 
         {/* ویجت هوشمند سمت چپ (۱/۳) */}
         <div className="space-y-4">
           {/* زنگ هشدارهای هوشمند */}
-          <SmartWidget title="هشدارهای هوشمند" icon="🧠" link="/admin/finance/analytics" badge={an.length}>
+          <SmartWidget title="هشدارهای هوشمند" icon="🧠" link="/finance/analytics" badge={an.length}>
             {an.length === 0 ? (
               <div className="text-center py-4">
                 <div className="text-2xl mb-1">✨</div>
@@ -162,14 +162,14 @@ export default function FinanceDashboard() {
                     <div className="opacity-80 line-clamp-2">{a.text}</div>
                   </div>
                 ))}
-                {an.length > 5 && <Link to="/admin/finance/analytics" className="block text-center text-[11px] text-indigo-600 hover:underline pt-1">+ {an.length - 5} مورد دیگر</Link>}
+                {an.length > 5 && <Link to="/finance/analytics" className="block text-center text-[11px] text-indigo-600 hover:underline pt-1">+ {an.length - 5} مورد دیگر</Link>}
               </div>
             )}
           </SmartWidget>
 
           {/* مانده اعضا — سریع‌ترین بدهکاران */}
           {data.members && data.members.length > 0 && (
-            <SmartWidget title="مانده تعهد اعضا" icon="👥" link="/admin/finance/settlement">
+            <SmartWidget title="مانده تعهد اعضا" icon="👥" link="/finance/settlement">
               <div className="space-y-2 max-h-48 overflow-y-auto">
                 {data.members.filter((m) => m.remaining > 0).sort((a, b) => b.remaining - a.remaining).slice(0, 5).map((m) => (
                   <div key={m.id} className="flex items-center justify-between text-xs">
@@ -183,7 +183,7 @@ export default function FinanceDashboard() {
           )}
 
           {/* فعالیت اخیر */}
-          <SmartWidget title="فعالیت اخیر" icon="📋" link="/admin/finance/audit">
+          <SmartWidget title="فعالیت اخیر" icon="📋" link="/finance/audit">
             {data.recent_activity && data.recent_activity.length > 0 ? (
               <div className="space-y-1.5 max-h-48 overflow-y-auto">
                 {data.recent_activity.slice(0, 6).map((a, i) => (
@@ -200,10 +200,10 @@ export default function FinanceDashboard() {
           <div className="card">
             <h3 className="font-bold text-slate-800 mb-3 text-sm">⚡ دسترسی سریع</h3>
             <div className="grid grid-cols-2 gap-2">
-              <QuickLink to="/admin/finance/vouchers" icon="📒" label="ثبت سند" />
-              <QuickLink to="/admin/finance/expenses" icon="💸" label="ثبت هزینه" />
-              <QuickLink to="/admin/finance/trial" icon="⚖️" label="تراز آزمایشی" />
-              <QuickLink to="/admin/finance/assistant" icon="🤖" label="دستیار" />
+              <QuickLink to="/finance/vouchers" icon="📒" label="ثبت سند" />
+              <QuickLink to="/finance/expenses" icon="💸" label="ثبت هزینه" />
+              <QuickLink to="/finance/trial" icon="⚖️" label="تراز آزمایشی" />
+              <QuickLink to="/finance/assistant" icon="🤖" label="دستیار" />
             </div>
           </div>
         </div>

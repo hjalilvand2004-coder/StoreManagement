@@ -187,11 +187,11 @@ function StatusPanel({ items, onClose, navigate, onRefresh }) {
   // مسیر پیشنهادی برای هر نوع مورد
   const routeFor = (kind) => {
     const map = {
-      approvals: '/admin/finance/expenses', growth: '/admin/finance/analytics',
-      duplicate: '/admin/finance/analytics', cash_forecast: '/admin/finance/analytics',
-      due: '/admin/finance/settlement',
+      approvals: '/finance/expenses', growth: '/finance/analytics',
+      duplicate: '/finance/analytics', cash_forecast: '/finance/analytics',
+      due: '/finance/settlement',
     }
-    return map[kind] || '/admin/finance'
+    return map[kind] || '/finance'
   }
 
   return (

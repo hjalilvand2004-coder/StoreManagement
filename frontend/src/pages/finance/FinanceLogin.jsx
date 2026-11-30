@@ -10,14 +10,14 @@ export default function FinanceLogin() {
   const [err, setErr] = useState('')
   const [loading, setLoading] = useState(false)
 
-  useEffect(() => { if (finance.getToken()) navigate('/admin/finance', { replace: true }) }, [])
+  useEffect(() => { if (finance.getToken()) navigate('/finance', { replace: true }) }, [])
 
   const submit = async (e) => {
     e.preventDefault()
     setErr(''); setLoading(true)
     try {
       await finance.login({ username, password })
-      const from = location.state?.from || '/admin/finance'
+      const from = location.state?.from || '/finance'
       navigate(from, { replace: true })
     } catch (e2) { setErr(e2.message) }
     finally { setLoading(false) }
@@ -52,7 +52,7 @@ export default function FinanceLogin() {
             <span>acc — حسابدار</span><span>ceo — مدیرعامل</span>
           </div>
         </div>
-        <button onClick={() => navigate('/admin')} className="mt-4 text-xs text-slate-400 hover:text-slate-600 w-full text-center">← بازگشت به پنل مدیریت فروشگاه</button>
+        <button onClick={() => navigate('/')} className="mt-4 text-xs text-slate-400 hover:text-slate-600 w-full text-center">← بازگشت به فروشگاه</button>
       </div>
     </div>
   )

@@ -90,8 +90,8 @@ export function FinanceTrial() {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.code} className="border-t border-slate-100 hover:bg-indigo-50 cursor-pointer">
-                    <td className="px-2 py-1.5"><Link to={`/admin/finance/ledgers/moin/${r.code}`} className="font-bold text-indigo-600 persian-num hover:underline">{r.code}</Link></td>
-                    <td className="px-2 py-1.5"><Link to={`/admin/finance/ledgers/moin/${r.code}`} className="hover:text-indigo-600 hover:underline">{r.name}</Link></td>
+                    <td className="px-2 py-1.5"><Link to={`/finance/ledgers/moin/${r.code}`} className="font-bold text-indigo-600 persian-num hover:underline">{r.code}</Link></td>
+                    <td className="px-2 py-1.5"><Link to={`/finance/ledgers/moin/${r.code}`} className="hover:text-indigo-600 hover:underline">{r.name}</Link></td>
                     <td className="px-2 py-1.5 persian-num text-right">{r.open_debit ? rial(r.open_debit) : ''}</td>
                     <td className="px-2 py-1.5 persian-num text-right">{r.open_credit ? rial(r.open_credit) : ''}</td>
                     <td className="px-2 py-1.5 persian-num text-right">{r.move_debit ? rial(r.move_debit) : ''}</td>
@@ -145,7 +145,7 @@ export function FinancePnl() {
           <div className="space-y-1">
             {data.revenues.length === 0 ? <div className="text-sm text-slate-400">درآمدی ثبت نشده</div> :
               data.revenues.map((r) => (
-                <Link key={r.code} to={`/admin/finance/ledgers/moin/${r.code}`} className="flex justify-between items-center py-1.5 border-b border-slate-100 last:border-0 hover:bg-slate-50 rounded px-1 -mx-1">
+                <Link key={r.code} to={`/finance/ledgers/moin/${r.code}`} className="flex justify-between items-center py-1.5 border-b border-slate-100 last:border-0 hover:bg-slate-50 rounded px-1 -mx-1">
                   <div><span className="text-xs text-slate-400 persian-num">{r.code}</span> <span className="text-sm text-slate-700 hover:text-indigo-600">{r.name}</span></div>
                   <span className="font-bold text-emerald-600 text-sm persian-num">{rial(r.amount)}</span>
                 </Link>
@@ -157,7 +157,7 @@ export function FinancePnl() {
           <div className="space-y-1">
             {data.expenses.length === 0 ? <div className="text-sm text-slate-400">هزینه‌ای ثبت نشده</div> :
               data.expenses.map((r) => (
-                <Link key={r.code} to={`/admin/finance/ledgers/moin/${r.code}`} className="flex justify-between items-center py-1.5 border-b border-slate-100 last:border-0 hover:bg-slate-50 rounded px-1 -mx-1">
+                <Link key={r.code} to={`/finance/ledgers/moin/${r.code}`} className="flex justify-between items-center py-1.5 border-b border-slate-100 last:border-0 hover:bg-slate-50 rounded px-1 -mx-1">
                   <div><span className="text-xs text-slate-400 persian-num">{r.code}</span> <span className="text-sm text-slate-700 hover:text-indigo-600">{r.name}</span></div>
                   <span className="font-bold text-rose-600 text-sm persian-num">{rial(r.amount)}</span>
                 </Link>
@@ -213,7 +213,7 @@ function BalanceColumn({ title, rows, total, color, extra }) {
       <div className="space-y-1">
         {rows.length === 0 && <div className="text-sm text-slate-400 py-2">موردی ثبت نشده</div>}
         {rows.map((r) => (
-          <Link key={r.code} to={`/admin/finance/ledgers/moin/${r.code}`} className="flex justify-between items-center py-1.5 border-b border-slate-50 last:border-0 hover:bg-slate-50 rounded px-1 -mx-1 transition-colors">
+          <Link key={r.code} to={`/finance/ledgers/moin/${r.code}`} className="flex justify-between items-center py-1.5 border-b border-slate-50 last:border-0 hover:bg-slate-50 rounded px-1 -mx-1 transition-colors">
             <div><span className="text-xs text-slate-400 persian-num">{r.code}</span> <span className="text-sm hover:text-indigo-600">{r.name}</span></div>
             <span className={`font-bold text-sm persian-num ${colors[color]}`}>{rial(r.amount)}</span>
           </Link>
