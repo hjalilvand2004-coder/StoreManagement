@@ -146,10 +146,25 @@ export function FinanceExpenses() {
   const [banks, setBanks] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
-  const [form, setForm] = useState({ exp_date: todayIso(), title: '', description: '', base_amount: '', tax_amount: '', party_name: '', category_code: '51091', paid_via: 'bank', bank_id: '', asset_kind: 'expense' })
+  const [form, setForm] = useState({ exp_date: todayIso(), title: '', description: '', invoice_no: '', base_amount: '', tax_amount: '', party_name: '', category_code: '51091', paid_via: 'bank', bank_id: '', asset_kind: 'expense' })
+  const [dupWarn, setDupWarn] = useState(null)   // {count, items:[...]}
   const load = () => { setLoading(true); finance.expenses({ page_size: 100 }).then(setList).finally(() => setLoading(false)) }
   useEffect(() => { finance.accounts().then(setAccounts).catch(() => {}); finance.banks().then(setBanks).catch(() => {}); load() }, [])
   const expenseAccounts = accounts.filter((a) => a.acc_type === 'expense' || a.acc_type === 'asset')
+
+  // کنترل فاکتور تکراری — هرگاه شماره فاکتور یا طرف حساب یا مبلغ تغییر کرد
+  const checkDup = async (f) => {
+    const total = (Number(f.base_amount) || 0) + (Number(f.tax_amount) || 0)
+    if (!f.invoice_no && !f.party_name && !total) { setDupWarn(null); return }
+    try {
+      const r = await finance.dupcheck(f.invoice_no || '', f.party_name || '', total)
+      const items = (r && (r.duplicates || r.items)) || []
+      if (items.length > 0) setDupWarn({ items })
+      else setDupWarn(null)
+    } catch (e) { setDupWarn(null) }
+  }
+  const update = (patch) => { const nf = { ...form, ...patch }; setForm(nf); checkDup(nf) }
+
   const submit = async (e) => {
     e.preventDefault()
     try {
@@ -159,7 +174,7 @@ export function FinanceExpenses() {
         ...form, base_amount: base, tax_amount: tax, total_amount: base + tax,
         bank_id: form.bank_id ? Number(form.bank_id) : null,
       })
-      setShowForm(false); load()
+      setShowForm(false); load(); setDupWarn(null)
     } catch (e2) { alert(e2.message) }
   }
   const approve = async (id) => { try { await finance.approveExpense(id); load() } catch (e) { alert(e.message) } }
@@ -169,25 +184,38 @@ export function FinanceExpenses() {
       <div className="flex items-center justify-between"><h1 className="text-xl font-bold text-slate-800">💸 هزینه‌ها</h1><button onClick={() => setShowForm(!showForm)} className="btn btn-primary !bg-indigo-600 !text-xs">+ ثبت هزینه</button></div>
       {showForm && (
         <form onSubmit={submit} className="card grid grid-cols-2 md:grid-cols-3 gap-3">
-          <input type="date" className="input !text-sm" value={form.exp_date} onChange={(e) => setForm({ ...form, exp_date: e.target.value })} required />
-          <input className="input !text-sm" placeholder="عنوان هزینه" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
-          <input className="input !text-sm" placeholder="طرف حساب" value={form.party_name} onChange={(e) => setForm({ ...form, party_name: e.target.value })} />
-          <input className="input !text-sm persian-num" type="number" placeholder="مبلغ پایه (ریال)" value={form.base_amount} onChange={(e) => setForm({ ...form, base_amount: e.target.value })} required />
-          <input className="input !text-sm persian-num" type="number" placeholder="مالیات (ریال)" value={form.tax_amount} onChange={(e) => setForm({ ...form, tax_amount: e.target.value })} />
-          <select className="input !text-sm" value={form.category_code} onChange={(e) => setForm({ ...form, category_code: e.target.value })}>
+          <input type="date" className="input !text-sm" value={form.exp_date} onChange={(e) => update({ exp_date: e.target.value })} required />
+          <input className="input !text-sm" placeholder="عنوان هزینه" value={form.title} onChange={(e) => update({ title: e.target.value })} required />
+          <input className="input !text-sm" placeholder="شماره فاکتور (اختیاری)" value={form.invoice_no} onChange={(e) => update({ invoice_no: e.target.value })} />
+          <input className="input !text-sm" placeholder="طرف حساب" value={form.party_name} onChange={(e) => update({ party_name: e.target.value })} />
+          <input className="input !text-sm persian-num" type="number" placeholder="مبلغ پایه (ریال)" value={form.base_amount} onChange={(e) => update({ base_amount: e.target.value })} required />
+          <input className="input !text-sm persian-num" type="number" placeholder="مالیات (ریال)" value={form.tax_amount} onChange={(e) => update({ tax_amount: e.target.value })} />
+          <select className="input !text-sm" value={form.category_code} onChange={(e) => update({ category_code: e.target.value })}>
             {expenseAccounts.map((a) => <option key={a.code} value={a.code}>{a.code} — {a.name}</option>)}
           </select>
-          <select className="input !text-sm" value={form.asset_kind} onChange={(e) => setForm({ ...form, asset_kind: e.target.value })}>
+          <select className="input !text-sm" value={form.asset_kind} onChange={(e) => update({ asset_kind: e.target.value })}>
             <option value="expense">هزینه</option><option value="asset">دارایی</option><option value="deposit">سپرده</option>
           </select>
-          <select className="input !text-sm" value={form.paid_via} onChange={(e) => setForm({ ...form, paid_via: e.target.value })}>
+          <select className="input !text-sm" value={form.paid_via} onChange={(e) => update({ paid_via: e.target.value })}>
             <option value="bank">بانک</option><option value="cash">صندوق</option><option value="none">پرداخت‌نشده</option>
           </select>
-          <select className="input !text-sm" value={form.bank_id} onChange={(e) => setForm({ ...form, bank_id: e.target.value })}>
+          <select className="input !text-sm" value={form.bank_id} onChange={(e) => update({ bank_id: e.target.value })}>
             <option value="">حساب پرداخت…</option>
             {banks.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
           </select>
-          <input className="input !text-sm col-span-2 md:col-span-3" placeholder="توضیحات" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+          <input className="input !text-sm col-span-2 md:col-span-3" placeholder="توضیحات" value={form.description} onChange={(e) => update({ description: e.target.value })} />
+          {/* هشدار فاکتور تکراری */}
+          {dupWarn && dupWarn.items && dupWarn.items.length > 0 && (
+            <div className="col-span-2 md:col-span-3 bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-800">
+              <div className="font-bold mb-1">⚠️ مورد مشکوک به تکراری یافت شد ({dupWarn.items.length} مورد)</div>
+              {dupWarn.items.slice(0, 3).map((it, i) => (
+                <div key={i} className="leading-5">
+                  • سند {it.no} — {it.title} ({it.party_name || 'بی‌نام'}) مبلغ {rial(it.total_amount)} ریال در {it.date}
+                </div>
+              ))}
+              <div className="mt-1 opacity-75">لطفاً پیش از ثبت، از اصالت این فاکتور مطمئن شوید.</div>
+            </div>
+          )}
           <div className="col-span-2 md:col-span-3 text-sm text-slate-600">جمع کل: <span className="font-bold text-indigo-600 persian-num">{rial((Number(form.base_amount) || 0) + (Number(form.tax_amount) || 0))} ریال</span></div>
           <button type="submit" className="btn btn-primary !bg-indigo-600 col-span-2 md:col-span-3">ثبت هزینه (پیش‌نویس)</button>
         </form>
@@ -413,17 +441,44 @@ export function FinanceSettings() {
   const [s, setS] = useState(null)
   const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState('')
+  const [periodMsg, setPeriodMsg] = useState('')
+  const [backupMsg, setBackupMsg] = useState('')
+  const [periodReason, setPeriodReason] = useState('')
   useEffect(() => { finance.settings().then(setS).catch(() => {}) }, [])
   const save = async (e) => {
     e.preventDefault(); setSaving(true); setMsg('')
     try { await finance.updateSettings(s); setMsg('✓ تنظیمات ذخیره شد') } catch (e2) { setMsg(e2.message) }
     finally { setSaving(false) }
   }
+  const togglePeriod = async (close) => {
+    setPeriodMsg('')
+    try {
+      const r = await finance.setPeriod(close, periodReason)
+      setS({ ...s, period_closed: r.period_closed })
+      setPeriodMsg(close ? '✓ دوره مالی بسته شد — ثبت‌های جدید در این دوره مسدود است' : '✓ دوره مالی باز شد')
+      setPeriodReason('')
+    } catch (e) { setPeriodMsg(e.message) }
+  }
+  const doBackup = async () => {
+    setBackupMsg('در حال تهیه پشتیبان…')
+    try {
+      const data = await finance.backup()
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `maliyar-backup-${new Date().toISOString().slice(0, 10)}.json`
+      a.click()
+      URL.revokeObjectURL(url)
+      setBackupMsg('✓ فایل پشتیبان دانلود شد')
+    } catch (e) { setBackupMsg(e.message) }
+  }
   if (!s) return <div className="p-8 text-center text-slate-400">…</div>
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-bold text-slate-800">⚙️ تنظیمات مالی</h1>
       <form onSubmit={save} className="card space-y-4">
+        <h3 className="font-bold text-slate-800 text-sm border-b border-slate-100 pb-2">پروفایل شرکت</h3>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           <Field label="نام شرکت" v={s.company_name} on={(v) => setS({ ...s, company_name: v })} />
           <Field label="کد اقتصادی" v={s.company_economic_code} on={(v) => setS({ ...s, company_economic_code: v })} />
@@ -449,6 +504,38 @@ export function FinanceSettings() {
         {msg && <div className={`text-sm p-2 rounded-lg ${msg.startsWith('✓') ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>{msg}</div>}
         <button type="submit" disabled={saving} className="btn btn-primary !bg-indigo-600">{saving ? 'در حال ذخیره…' : 'ذخیره تنظیمات'}</button>
       </form>
+
+      {/* مدیریت دوره مالی */}
+      <div className="card space-y-3">
+        <h3 className="font-bold text-slate-800 text-sm border-b border-slate-100 pb-2">🔒 مدیریت دوره مالی</h3>
+        <div className={`p-3 rounded-xl text-sm ${s.period_closed ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>
+          {s.period_closed
+            ? '⛔ دوره مالی بسته است — ثبت رخدادهای جدید با تاریخ در این دوره توسط نگهبان سامانه مسدود می‌شود.'
+            : '✓ دوره مالی باز است — ثبت رخدادها مجاز است.'}
+        </div>
+        <p className="text-xs text-slate-500 leading-6">
+          بستن دوره مالی برای جلوگیری از تغییر اسناد و گزارش‌های دوره‌های گذشته استفاده می‌شود (مانند بستن سال مالی پس از تسویه پایان دوره). فقط مدیر مالی و مدیر سامانه می‌توانند دوره را ببندند یا باز کنند.
+        </p>
+        <Field label="دلیل (اختیاری)" v={periodReason} on={setPeriodReason} full />
+        {periodMsg && <div className={`text-sm p-2 rounded-lg ${periodMsg.startsWith('✓') ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>{periodMsg}</div>}
+        <div className="flex gap-2">
+          {s.period_closed ? (
+            <button onClick={() => togglePeriod(false)} className="btn btn-secondary !text-sm">🔓 باز کردن دوره</button>
+          ) : (
+            <button onClick={() => togglePeriod(true)} className="btn !bg-rose-600 !text-white !text-sm">🔒 بستن دوره</button>
+          )}
+        </div>
+      </div>
+
+      {/* پشتیبان‌گیری */}
+      <div className="card space-y-3">
+        <h3 className="font-bold text-slate-800 text-sm border-b border-slate-100 pb-2">💾 پشتیبان‌گیری از داده‌ها</h3>
+        <p className="text-xs text-slate-500 leading-6">
+          خروجی کامل JSON از همه جدول‌های سامانه (تنظیمات، کاربران، اعضا، اسناد، هزینه‌ها، تأمین مالی، کیف پول و ردپای حسابرسی) برای پشتیبان‌گیری یا انتقال به سرور دیگر. توصیه می‌شود پیش از بستن دوره مالی، یک نسخه پشتیبان تهیه کنید.
+        </p>
+        {backupMsg && <div className={`text-sm p-2 rounded-lg ${backupMsg.startsWith('✓') ? 'bg-emerald-50 text-emerald-700' : backupMsg.startsWith('در') ? 'bg-blue-50 text-blue-700' : 'bg-rose-50 text-rose-700'}`}>{backupMsg}</div>}
+        <button onClick={doBackup} className="btn btn-secondary !text-sm">⬇ دانلود فایل پشتیبان (JSON)</button>
+      </div>
     </div>
   )
 }

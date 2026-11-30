@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { finance } from '../../api'
+import FinanceWidgets from './FinanceWidgets'
 
 const NAV = [
   { to: '/admin/finance', label: 'داشبورد', icon: '📊', end: true },
@@ -98,6 +99,9 @@ export default function FinanceLayout() {
           <Outlet context={{ user }} />
         </main>
       </div>
+
+      {/* ویجت شناور دستیار + مرکز وضعیت — در همه صفحات در دسترس */}
+      <FinanceWidgets user={user} />
     </div>
   )
 }

@@ -138,6 +138,59 @@ function MemberDetail({ id, onBack }) {
         { k: 'no', l: 'شماره' }, { k: 'wdate', l: 'تاریخ', f: formatJalali },
         { k: 'type', l: 'نوع' }, { k: 'amount', l: 'مبلغ', n: true }, { k: 'status', l: 'وضعیت' },
       ]} empty="تراکنشی ندارد" />
+      {/* خط زمانی رویدادهای مالی */}
+      <MemberTimeline memberId={id} />
+    </div>
+  )
+}
+
+// خط زمانی یکپارچه رویدادهای مالی عضو (پرداخت/اعتبار/خدمت/تعهد)
+function MemberTimeline({ memberId }) {
+  const [items, setItems] = useState([])
+  const [loading, setLoading] = useState(true)
+  useEffect(() => { finance.memberTimeline(memberId).then(setItems).finally(() => setLoading(false)) }, [memberId])
+
+  const kindMeta = {
+    payment: { icon: '💳', color: 'bg-emerald-100 text-emerald-700', label: 'پرداخت' },
+    credit: { icon: '🔄', color: 'bg-amber-100 text-amber-700', label: 'اعتبار تهاتر' },
+    service: { icon: '🛠️', color: 'bg-blue-100 text-blue-700', label: 'خدمات' },
+    commitment: { icon: '📜', color: 'bg-indigo-100 text-indigo-700', label: 'تعهد' },
+  }
+
+  return (
+    <div className="card">
+      <h3 className="font-bold text-slate-800 mb-3 text-sm">📅 خط زمانی رویدادهای مالی</h3>
+      {loading ? <div className="text-center py-4 text-slate-400 text-sm">…</div> : items.length === 0 ? (
+        <div className="text-center py-4 text-slate-400 text-sm">رویدادی ثبت نشده</div>
+      ) : (
+        <div className="relative pr-4">
+          {/* خط عمودی */}
+          <div className="absolute right-2 top-2 bottom-2 w-0.5 bg-slate-200" />
+          <div className="space-y-3">
+            {items.map((it, i) => {
+              const m = kindMeta[it.kind] || { icon: '•', color: 'bg-slate-100 text-slate-600', label: it.kind }
+              return (
+                <div key={i} className="relative flex items-start gap-3">
+                  <div className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-sm flex-shrink-0 ${m.color}`}>
+                    {m.icon}
+                  </div>
+                  <div className="flex-1 bg-slate-50 p-2.5 rounded-xl">
+                    <div className="flex items-center justify-between flex-wrap gap-1">
+                      <span className="font-bold text-xs text-slate-800">{it.title}</span>
+                      <span className="text-[10px] text-slate-400 persian-num">{it.date ? formatJalali(it.date) : ''}</span>
+                    </div>
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded ${m.color}`}>{m.label}</span>
+                      {it.amount > 0 && <span className="text-xs font-bold text-slate-700 persian-num">{rial(it.amount)} ریال</span>}
+                      {it.status && <span className="text-[10px] text-slate-400">{it.status}</span>}
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

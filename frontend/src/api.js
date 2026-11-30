@@ -384,4 +384,9 @@ export const finance = {
   // پروفایل‌ها و ردپای حسابرسی
   profiles: () => fget('/profiles'),
   audit: (p) => fget('/audit', p),
+  // دوره مالی، پشتیبان‌گیری، خط زمانی عضو و کنترل تکراری
+  setPeriod: (closed, reason = '') => fpost('/settings/period', { closed, reason }),
+  backup: () => fget('/settings/backup'),
+  memberTimeline: (id) => fget(`/members/${id}/timeline`),
+  dupcheck: (invoice_no, party_name, total_amount) => fget('/expenses/dupcheck', { invoice_no, party_name, total_amount }),
 }
