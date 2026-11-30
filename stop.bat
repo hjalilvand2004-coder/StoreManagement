@@ -11,14 +11,16 @@ echo            Stopping StoreManagement server...
 echo  ============================================================
 echo.
 
-REM --- Find and kill the process listening on port 8000 ---
+REM --- Find and kill processes on ports 8000-8004 (fallback ports) ---
 set "FOUND=0"
-for /f "tokens=5" %%a in ('netstat -aon ^| findstr ":8000 " ^| findstr "LISTENING"') do (
-    echo  [..] Stopping process PID: %%a
-    taskkill /F /PID %%a >nul 2>&1
-    if not errorlevel 1 (
-        echo  [OK] Process %%a terminated.
-        set "FOUND=1"
+for /L %%P in (8000,1,8004) do (
+    for /f "tokens=5" %%a in ('netstat -aon ^| findstr ":%%P " ^| findstr "LISTENING"') do (
+        echo  [..] Stopping process PID: %%a (port %%P)
+        taskkill /F /PID %%a >nul 2>&1
+        if not errorlevel 1 (
+            echo  [OK] Process %%a terminated.
+            set "FOUND=1"
+        )
     )
 )
 
