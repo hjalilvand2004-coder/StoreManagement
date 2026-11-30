@@ -88,28 +88,41 @@ export default function UnifiedLoginPage() {
     try {
       if (role.system === 'finance') {
         // ورود به سامانه مالی (نام کاربری + رمز + PIN اختیاری)
-        const payload = { username: username || identifier, password }
+        const payload = { username: (username || identifier).trim(), password }
         if (pin) payload.pin = pin
-        const r = await finance.login(payload)
-        if (r.detail === 'PIN_REQUIRED' || r.error === 'PIN_REQUIRED') {
-          setNeedPin(true); setError('برای این حساب PIN دومرحله‌ای فعال است. کد PIN را وارد کنید.')
-          setLoading(false); return
+        let r
+        try {
+          r = await finance.login(payload)
+        } catch (err) {
+          throw new Error(err.message || 'ارتباط با سرور مالی ناموفق بود')
         }
-        if (!r.token) throw new Error(r.detail || 'ورود ناموفق بود')
-        // ذخیره توکن مالی در localStorage (در finance.login انجام می‌شود)
-        navigate(role.redirect)
+        // اگر پاسخ خطا بود (نه توکن)
+        if (!r || !r.token) {
+          const detail = r?.detail || r?.error || 'ورود ناموفق بود. نام کاربری یا رمز را بررسی کنید.'
+          throw new Error(typeof detail === 'string' ? detail : 'ورود ناموفق بود')
+        }
+        // توکن با موفقیت ذخیره شد در finance.login
+        navigate(role.redirect, { replace: true })
       } else {
         // ورود به فروشگاه (موبایل + رمز)
-        const data = mode === 'login'
-          ? await auth.login({ phone: identifier, password })
-          : await auth.register({ phone: identifier, password, name, family })
+        let data
+        try {
+          data = mode === 'login'
+            ? await auth.login({ phone: identifier.trim(), password })
+            : await auth.register({ phone: identifier.trim(), password, name, family })
+        } catch (err) {
+          throw new Error(err.message || 'ارتباط با سرور ناموفق بود')
+        }
+        if (!data || !data.access_token) {
+          throw new Error('ورود ناموفق بود. شماره موبایل یا رمز را بررسی کنید.')
+        }
         storeLogin(data.access_token, data.user)
         // اگر نقش کاربر با نقش انتخاب‌شده همخوانی نداشت، هشدار بده اما ادامه بده
-        if (data.user.role !== role.id && role.id !== 'admin' && data.user.role !== 'admin') {
-          // هشدار نرم — اجازه ورود بده اما اطلاع بده
+        if (data.user && data.user.role !== role.id && role.id !== 'admin' && data.user.role !== 'admin') {
           console.warn(`نقش انتخاب‌شده: ${role.id}, نقش واقعی: ${data.user.role}`)
         }
-        navigate(redirect || role.redirect)
+        const target = redirect || role.redirect
+        navigate(target, { replace: true })
       }
     } catch (err) {
       setError(err.message || 'خطا در ورود')
@@ -196,7 +209,7 @@ export default function UnifiedLoginPage() {
               </label>
               <input
                 className="input persian-num"
-                placeholder={isFinance ? 'مثلاً admin' : '۰۹۱۲۳۴۵۶۷۸۹'}
+                placeholder={isFinance ? 'مثلاً admin' : '۰۹۱۲۰۰۰۰۰۰۲'}
                 value={isFinance ? username : identifier}
                 onChange={(e) => isFinance ? setUsername(e.target.value) : setIdentifier(e.target.value)}
                 required
@@ -238,14 +251,16 @@ export default function UnifiedLoginPage() {
             <div className="font-bold text-slate-500 mb-1">حساب‌های نمونه:</div>
             {isFinance ? (
               <>
+                <div>👤 مدیر سامانه: <span className="persian-num font-mono">admin / 123456</span></div>
                 <div>👤 مدیر مالی: <span className="persian-num font-mono">finance / 123456</span></div>
-                <div>👤 حسابدار: <span className="persian-num font-mono">accountant / 123456</span></div>
                 <div>👤 مدیرعامل: <span className="persian-num font-mono">ceo / 123456</span></div>
               </>
             ) : (
               <>
-                <div>👤 مشتری: <span className="persian-num font-mono">۰۹۱۲۳۴۵۶۷۸۹ / 123456</span></div>
-                <div>👤 مدیر سامانه: <span className="persian-num font-mono">۰۹۱۲۰۰۰۰۰۰۰ / 123456</span></div>
+                <div>👤 مشتری: <span className="persian-num font-mono">۰۹۱۲۰۰۰۰۰۰۲ / 123456</span></div>
+                <div>👤 پیک تحویل: <span className="persian-num font-mono">۰۹۱۲۰۰۰۰۰۰۴ / 123456</span></div>
+                <div>👤 کارشناس فروش: <span className="persian-num font-mono">۰۹۱۲۰۰۰۰۰۰۵ / 123456</span></div>
+                <div>👤 مدیر سامانه: <span className="persian-num font-mono">۰۹۱۲۰۰۰۰۰۰۱ / 123456</span></div>
               </>
             )}
           </div>

@@ -66,20 +66,37 @@ function d2g(jdn) {
 export function gregorianToJalali(gy, gm, gd) { return d2j(g2d(gy, gm, gd)) }
 
 export function isoToJalali(iso) {
-  if (!iso) return { jy: 0, jm: 0, jd: 0 }
-  const [gy, gm, gd] = iso.split('-').map(Number)
+  // محافظت در برابر ورودی غیررشته‌ای (آبجکت، عدد، آرایه، null)
+  // قبلاً اگر iso آبجکت بود iso.split('-') کرش می‌کرد و کل صفحه خراب می‌شد
+  if (iso === null || iso === undefined || iso === '') return { jy: 0, jm: 0, jd: 0 }
+  // اگر عدد (timestamp) بود، به تاریخ تبدیل کن
+  if (typeof iso === 'number') {
+    try { iso = new Date(iso).toISOString() } catch { return { jy: 0, jm: 0, jd: 0 } }
+  }
+  // اگر آبجکت Date بود
+  if (iso instanceof Date) {
+    try { iso = iso.toISOString() } catch { return { jy: 0, jm: 0, jd: 0 } }
+  }
+  // حالا باید رشته باشد؛ اگر نبود، خروجی پیش‌فرض
+  if (typeof iso !== 'string') return { jy: 0, jm: 0, jd: 0 }
+  // فقط بخش تاریخ (YYYY-MM-DD) را بگیر — زمان را حذف کن
+  const datePart = iso.split('T')[0].split(' ')[0]
+  const parts = datePart.split('-')
+  if (parts.length < 3) return { jy: 0, jm: 0, jd: 0 }
+  const gy = Number(parts[0]); const gm = Number(parts[1]); const gd = Number(parts[2])
+  if (isNaN(gy) || isNaN(gm) || isNaN(gd)) return { jy: 0, jm: 0, jd: 0 }
   return gregorianToJalali(gy, gm, gd)
 }
 
 export function formatJalali(iso) {
-  if (!iso) return ''
   const { jy, jm, jd } = isoToJalali(iso)
+  if (!jy && !jm && !jd) return ''
   return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`
 }
 
 export function formatJalaliLong(iso) {
-  if (!iso) return ''
   const { jy, jm, jd } = isoToJalali(iso)
+  if (!jy && !jm && !jd) return ''
   return `${jd} ${JMONTHS[jm - 1]} ${jy}`
 }
 
